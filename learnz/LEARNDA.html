@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Course Learning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+
+  <header class="bg-blue-600 text-white p-4 shadow-md">
+    <h1 class="text-2xl font-bold">Online Course Learning</h1>
+  </header>
+
+  <main class="flex flex-col md:flex-row p-4 space-y-4 md:space-y-0 md:space-x-4">
+    
+    <!-- Sidebar: Course List -->
+    <aside class="w-full md:w-1/3 bg-white rounded-xl shadow p-4">
+      <h2 class="text-xl font-semibold mb-4">Courses</h2>
+      <ul id="courseList" class="space-y-2">
+        <li><button onclick="loadVideo('video1.mp4')" class="w-full text-left hover:bg-blue-100 p-2 rounded">Course 1: HTML Basics</button></li>
+        <li><button onclick="loadVideo('video2.mp4')" class="w-full text-left hover:bg-blue-100 p-2 rounded">Course 2: CSS Fundamentals</button></li>
+        <li><button onclick="loadVideo('video3.mp4')" class="w-full text-left hover:bg-blue-100 p-2 rounded">Course 3: JavaScript Essentials</button></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content: Video Player -->
+    <section class="w-full md:w-2/3 bg-white rounded-xl shadow p-4">
+      <h2 class="text-xl font-semibold mb-4">Lecture Player</h2>
+      <video id="videoPlayer" controls class="w-full rounded">
+        <source src="video1.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+    </section>
+  </main>
+
+  <footer class="text-center p-4 text-sm text-green-500">
+    © 2025 Online Learning Platform. All rights reserved.
+  </footer>
+
+  <script>
+    function loadVideo(src) {
+      const player = document.getElementById('videoPlayer');
+      player.src = src;
+      player.load();
+      player.play();
+    }
+  </script>
+
+</body>
+</html>

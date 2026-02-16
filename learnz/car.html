@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Car Game with Friends</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1c1c1c;
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 2rem;
+    }
+
+    .section {
+      background: #2e2e2e;
+      padding: 20px;
+      margin: 20px auto;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    input {
+      padding: 10px;
+      margin: 10px 0;
+      width: 80%;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #28a745;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #218838;
+    }
+
+    .pin-box {
+      font-size: 1.5rem;
+      color: #ffc107;
+    }
+
+    canvas {
+      border: 2px solid #fff;
+      margin-top: 20px;
+      background: #111;
+    }
+
+    .instructions {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🏁 Car Game With Friends</h1>
+
+  <div class="section">
+    <h2>Create Game</h2>
+    <button onclick="createGame()">Generate PIN</button>
+    <div class="pin-box" id="pinDisplay"></div>
+  </div>
+
+  <div class="section">
+    <h2>Join Game</h2>
+    <input type="text" id="playerName" placeholder="Enter Your Name">
+    <input type="text" id="joinPin" placeholder="Enter PIN">
+    <button onclick="joinGame()">Join</button>
+    <div id="joinMsg"></div>
+  </div>
+
+  <div class="section" id="playersSection" style="display:none;">
+    <h3>Players Joined:</h3>
+    <ul id="playerList" style="list-style:none;padding:0;"></ul>
+    <button onclick="startGame()">Start Game</button>
+  </div>
+
+  <canvas id="gameCanvas" width="500" height="400" style="display:none;"></canvas>
+  <div class="instructions" id="controlsInfo" style="display:none;">
+    Player 1: W (Up) | Player 2: ↑ Arrow (Up)
+  </div>
+
+  <script>
+    let gamePIN = "";
+    let players = [];
+
+    function createGame() {
+      gamePIN = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById("pinDisplay").textContent = "Game PIN: " + gamePIN;
+      players = [];
+      document.getElementById("playerList").innerHTML = "";
+      document.getElementById("playersSection").style.display = "none";
+    }
+
+    function joinGame() {
+      const name = document.getElementById("playerName").value.trim();
+      const pin = document.getElementById("joinPin").value.trim();
+      const msg = document.getElementById("joinMsg");
+
+      if (pin !== gamePIN) {
+        msg.textContent = "❌ Wrong PIN!";
+        return;
+      }
+
+      if (players.length >= 2) {
+        msg.textContent = "❌ Game full (Only 2 players allowed).";
+        return;
+      }
+
+      if (players.includes(name)) {
+        msg.textContent = "⚠️ Name already taken.";
+        return;
+      }
+
+      players.push(name);
+      const li = document.createElement("li");
+      li.textContent = name;
+      document.getElementById("playerList").appendChild(li);
+      document.getElementById("playersSection").style.display = "block";
+      msg.textContent = `✅ ${name} joined.`;
+    }
+
+    function startGame() {
+      if (players.length < 2) {
+        alert("Need 2 players to start the game!");
+        return;
+      }
+
+      document.getElementById("gameCanvas").style.display = "block";
+      document.getElementById("controlsInfo").style.display = "block";
+      document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+
+      startRacingGame();
+    }
+
+    function startRacingGame() {
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const car1 = { x: 150, y: 350, color: "red", upKey: "w" };
+      const car2 = { x: 300, y: 350, color: "blue", upKey: "ArrowUp" };
+
+      const finishLine = 20;
+      let winner = null;
+
+      function drawCar(car) {
+        ctx.fillStyle = car.color;
+        ctx.fillRect(car.x, car.y, 30, 50);
+      }
+
+      function drawTrack() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#555";
+        ctx.fillRect(0, finishLine, canvas.width, 5);
+
+        drawCar(car1);
+        drawCar(car2);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (winner) return;
+
+        if (e.key.toLowerCase() === car1.upKey) car1.y -= 10;
+        if (e.key === car2.upKey) car2.y -= 10;
+
+        drawTrack();
+
+        if (car1.y <= finishLine) {
+          winner = players[0];
+        } else if (car2.y <= finishLine) {
+          winner = players[1];
+        }
+
+        if (winner) {
+          setTimeout(() => alert(`🏆 ${winner} Wins the Race!`), 100);
+        }
+      });
+
+      drawTrack();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Online Food Ordering System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #f4f4f4;
+    }
+    header {
+      background-color: #e63946;
+      color: white;
+      text-align: center;
+      padding: 15px;
+    }
+    section {
+      padding: 20px;
+      display: none;
+    }
+    .active {
+      display: block;
+    }
+    .form-box {
+      max-width: 400px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    input {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #2a9d8f;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1e7e6b;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .food-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+      width: 200px;
+      margin: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .food-card img {
+      width: 100%; height: 120px;
+      border-radius: 10px;
+    }
+    #cart {
+      background: white;
+      padding: 20px;
+      margin: 20px auto;
+      width: 80%;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Online Food Ordering System</h1>
+</header>
+
+<!-- 1. LOGIN PAGE -->
+<section id="login" class="active">
+  <form class="form-box">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button type="button" onclick="login()">Login</button>
+  </form>
+</section>
+
+<!-- 2. HOME/FOOD SELECTION -->
+<section id="home">
+  <h2 style="text-align:center">Welcome! Choose Your Food</h2>
+  <div class="container" id="food-list">
+    <div class="food-card">
+      <img src="https://source.unsplash.com/200x120/?pizza" />
+      <h3>Pizza</h3>
+      <p>₹250</p>
+      <button onclick="addToCart('Pizza', 250)">Add to Cart</button>
+    </div>
+    <div class="food-card">
+      <img src="https://source.unsplash.com/200x120/?burger" />
+      <h3>Burger</h3>
+      <p>₹150</p>
+      <button onclick="addToCart('Burger', 150)">Add to Cart</button>
+    </div>
+    <div class="food-card">
+      <img src="https://source.unsplash.com/200x120/?noodles" />
+      <h3>Noodles</h3>
+      <p>₹180</p>
+      <button onclick="addToCart('Noodles', 180)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div id="cart">
+    <h3>Cart</h3>
+    <ul id="cart-items"></ul>
+    <h4>Total: ₹<span id="total">0</span></h4>
+    <button onclick="goToStep('address1')">Proceed to Address</button>
+  </div>
+</section>
+
+<!-- 3. MULTI-STEP ADDRESS FORM -->
+<section id="address1">
+  <form class="form-box">
+    <h2>Step 1: Your Name</h2>
+    <input type="text" id="addr-name" placeholder="Full Name" required />
+    <button type="button" onclick="goToStep('address2')">Next</button>
+  </form>
+</section>
+
+<section id="address2">
+  <form class="form-box">
+    <h2>Step 2: Mobile Number</h2>
+    <input type="text" id="addr-phone" placeholder="Mobile Number" required />
+    <button type="button" onclick="goToStep('address3')">Next</button>
+  </form>
+</section>
+
+<section id="address3">
+  <form class="form-box">
+    <h2>Step 3: Street Address</h2>
+    <input type="text" id="addr-street" placeholder="Street Address" required />
+    <button type="button" onclick="goToStep('address4')">Next</button>
+  </form>
+</section>
+
+<section id="address4">
+  <form class="form-box">
+    <h2>Step 4: City</h2>
+    <input type="text" id="addr-city" placeholder="City" required />
+    <button type="button" onclick="goToStep('address5')">Next</button>
+  </form>
+</section>
+
+<section id="address5">
+  <form class="form-box">
+    <h2>Step 5: Pincode</h2>
+    <input type="text" id="addr-pin" placeholder="Pincode" required />
+    <button type="button" onclick="goToStep('payment')">Proceed to Payment</button>
+  </form>
+</section>
+
+<!-- 4. PAYMENT GATEWAY -->
+<section id="payment">
+  <form class="form-box">
+    <h2>Payment Gateway</h2>
+    <input type="text" placeholder="Card Number" required />
+    <input type="text" placeholder="Card Holder Name" required />
+    <input type="number" placeholder="CVV" required />
+    <input type="text" placeholder="Expiry Date (MM/YY)" required />
+    <button type="button" onclick="completeOrder()">Pay ₹<span id="final-amount">0</span></button>
+  </form>
+</section>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  function goToStep(stepId) {
+    // Validation before moving to next step
+    if (stepId === 'address2') {
+      const name = document.getElementById("addr-name").value.trim();
+      if (!/^[A-Za-z ]{3,}$/.test(name)) {
+        alert("Please enter a valid name (letters only).");
+        return;
+      }
+    }
+    if (stepId === 'address3') {
+      const phone = document.getElementById("addr-phone").value.trim();
+      if (!/^\d{10}$/.test(phone)) {
+        alert("Please enter a valid 10-digit mobile number.");
+        return;
+      }
+    }
+    if (stepId === 'address4') {
+      const street = document.getElementById("addr-street").value.trim();
+      if (street.length < 5) {
+        alert("Please enter a valid street address.");
+        return;
+      }
+    }
+    if (stepId === 'address5') {
+      const city = document.getElementById("addr-city").value.trim();
+      if (!/^[A-Za-z ]+$/.test(city)) {
+        alert("Please enter a valid city name (letters only).");
+        return;
+      }
+    }
+    if (stepId === 'payment') {
+      const pin = document.getElementById("addr-pin").value.trim();
+      if (!/^\d{6}$/.test(pin)) {
+        alert("Please enter a valid 6-digit pincode.");
+        return;
+      }
+      document.getElementById("final-amount").textContent = total;
+    }
+
+    showSection(stepId);
+  }
+
+  function login() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+    if (user && pass) {
+      showSection("home");
+    } else {
+      alert("Please enter username and password.");
+    }
+  }
+
+  let total = 0;
+  function addToCart(item, price) {
+    const li = document.createElement("li");
+    li.textContent = `${item} - ₹${price}`;
+    document.getElementById("cart-items").appendChild(li);
+    total += price;
+    document.getElementById("total").textContent = total;
+  }
+
+  function completeOrder() {
+    alert("✅ Payment Successful! Your order has been placed.");
+    location.reload();
+  }
+</script>
+
+</body>
+</html>
